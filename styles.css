@@ -1587,3 +1587,26 @@ body.shelf {
   .stage > .turn-prev { left: 12px !important; }
   .stage > .turn-next { right: 12px !important; }
 }
+
+/* Mobile topbar logo + title stack polish */
+@media (max-width: 760px) {
+  .brand {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    gap: 1px !important;
+    max-width: calc(100vw - 230px);
+  }
+  .logo {
+    height: 18px !important;
+  }
+  .brand small {
+    display: block !important;
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 100% !important;
+  }
+}
