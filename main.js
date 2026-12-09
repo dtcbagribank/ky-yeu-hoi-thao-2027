@@ -9,7 +9,8 @@ const status = document.querySelector("#page-status");
 const links = [...rail.querySelectorAll("a")];
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const phoneQuery = window.matchMedia("(max-width: 760px)");
-const pageCount = sheets.length * 2;
+const pageCount = document.querySelectorAll(".face.doc-face[id^='trang-']").length || sheets.length * 2;
+const maxCursor = Math.floor(pageCount / 2);
 
 const mobileShadeEl = document.getElementById("mobile-curl-shade");
 const mobileFlapEl = document.getElementById("mobile-curl-flap");
@@ -543,7 +544,7 @@ function stackDesktop() {
 
   if (cursor === 0) status.textContent = `Trang 1 / ${pageCount}`;
   else if (cursor === sheets.length) status.textContent = `Trang ${pageCount} / ${pageCount}`;
-  else status.textContent = `Trang ${cursor * 2}–${cursor * 2 + 1} / ${pageCount}`;
+  else status.textContent = `Trang ${cursor * 2}–${Math.min(pageCount, cursor * 2 + 1)} / ${pageCount}`;
 
   updateTurnButtons();
   syncScrubber();
@@ -597,7 +598,7 @@ function glideDesktop(sheet, fromAngle, toAngle, done, corner = "bottom", fromPo
 }
 
 function goDesktop(to, corner = "bottom") {
-  to = clamp(to, 0, sheets.length);
+  to = clamp(to, 0, maxCursor);
   if (window.ensureNearbyPages) window.ensureNearbyPages(to * 2 + 1);
   if (busy || to === cursor) {
     if (!busy && to === cursor) stackDesktop();
@@ -674,7 +675,7 @@ function syncLayout() {
     renderMobileStack();
   } else {
     if (lastModePhone === true) {
-      cursor = clamp(Math.floor(mobilePage / 2), 0, sheets.length);
+      cursor = clamp(Math.floor(mobilePage / 2), 0, maxCursor);
     }
     lastModePhone = false;
     document.querySelectorAll(".face.doc-face").forEach((f) => {
@@ -715,7 +716,7 @@ function updateTurnButtons() {
     nextBtn.disabled = mobilePage >= pageCount;
   } else {
     prevBtn.disabled = cursor <= 0;
-    nextBtn.disabled = cursor >= sheets.length;
+    nextBtn.disabled = cursor >= maxCursor;
   }
 }
 
@@ -1101,7 +1102,7 @@ window.addEventListener("pointermove", (event) => {
       book.classList.add("is-grabbing");
       playFlip();
     } else {
-      const next = dx < 0 && drag.side === "right" && cursor < sheets.length;
+      const next = dx < 0 && drag.side === "right" && cursor < maxCursor;
       const prev = dx > 0 && drag.side === "left" && cursor > 0;
       if (!next && !prev) return;
       drag.active = true;
@@ -1152,7 +1153,7 @@ function finishDrag(event) {
       else if (relX < w * 0.35 && mobilePage > 1) flipMobilePrev(state.corner);
     } else if (hoverOn || (event.pointerType && event.pointerType !== "mouse")) {
       const page = pageBox();
-      if (cursor < sheets.length && event.clientX > page.left + page.width * 0.82) goDesktop(cursor + 1, state.corner);
+      if (cursor < maxCursor && event.clientX > page.left + page.width * 0.82) goDesktop(cursor + 1, state.corner);
       else if (cursor > 0 && event.clientX < state.box.left + page.width * 0.18) goDesktop(cursor - 1, state.corner);
     }
     return;
@@ -1196,7 +1197,7 @@ book.addEventListener("pointermove", (event) => {
   const box = book.getBoundingClientRect();
   const y = (event.clientY - box.top) / (box.height || 1);
   const corner = y < 0.45 ? "top" : "bottom";
-  const onRight = cursor < sheets.length && event.clientX > page.left + page.width * 0.84 && event.clientX < page.left + page.width + 12;
+  const onRight = cursor < maxCursor && event.clientX > page.left + page.width * 0.84 && event.clientX < page.left + page.width + 12;
   const onLeft = cursor > 0 && event.clientX < box.left + page.width * 0.16 && event.clientX > box.left - 12;
 
   if (!onRight && !onLeft) {
@@ -1291,14 +1292,14 @@ function syncScrubber() {
     if (scrubberReadout) scrubberReadout.textContent = `Tr. ${mobilePage} / ${pageCount}`;
   } else {
     scrubberInput.min = "0";
-    scrubberInput.max = String(sheets.length);
+    scrubberInput.max = String(maxCursor);
     scrubberInput.value = String(cursor);
-    const pct = sheets.length > 0 ? (cursor / sheets.length) * 100 : 0;
+    const pct = maxCursor > 0 ? (cursor / maxCursor) * 100 : 0;
     scrubberInput.style.setProperty("--pct", `${pct.toFixed(2)}%`);
     if (scrubberReadout) {
       if (cursor === 0) scrubberReadout.textContent = `Tr. 1 / ${pageCount}`;
       else if (cursor === sheets.length) scrubberReadout.textContent = `Tr. ${pageCount} / ${pageCount}`;
-      else scrubberReadout.textContent = `Tr. ${cursor * 2}–${cursor * 2 + 1} / ${pageCount}`;
+      else scrubberReadout.textContent = `Tr. ${cursor * 2}–${Math.min(pageCount, cursor * 2 + 1)} / ${pageCount}`;
     }
   }
 }
@@ -1317,7 +1318,7 @@ if (scrubberInput) {
       if (window.ensureNearbyPages) window.ensureNearbyPages(mobilePage);
       renderMobileStack();
     } else {
-      cursor = clamp(val, 0, sheets.length);
+      cursor = clamp(val, 0, maxCursor);
       if (window.ensureNearbyPages) window.ensureNearbyPages(cursor * 2 + 1);
       stackDesktop();
     }
@@ -1334,7 +1335,7 @@ if (scrubberStartBtn) {
 if (scrubberEndBtn) {
   scrubberEndBtn.addEventListener("click", () => {
     if (phoneOn()) goToMobilePage(pageCount);
-    else goDesktop(sheets.length);
+    else goDesktop(maxCursor);
   });
 }
 
