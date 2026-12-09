@@ -1610,3 +1610,25 @@ body.shelf {
     max-width: 100% !important;
   }
 }
+
+/* Hide blank left/right boards on cover & back cover and center the single cover on desktop */
+@media (min-width: 761px) {
+  .book-frame {
+    transition: transform 0.35s ease;
+  }
+  body.side-right .book-frame {
+    transform: translateX(-25%);
+  }
+  body.side-left .book-frame {
+    transform: translateX(25%);
+  }
+  body.side-right .board,
+  body.side-left .board,
+  body.side-right .spine,
+  body.side-left .spine,
+  body.side-right .cast,
+  body.side-left .cast {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
